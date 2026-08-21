@@ -1,0 +1,43 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["AP_Invoices","AP_Payments","AR_Invoices","AR_Receipts","Customer_Master","Date_Master","Region_Master","Store_Master","Vendor_Master"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table AP_Invoices
+ref table AP_Payments
+ref table AR_Invoices
+ref table AR_Receipts
+ref table Customer_Master
+ref table Date_Master
+ref table DateTableTemplate_fed0f9a1-9151-47b2-a098-d194c734b56d
+ref table LocalDateTable_4f18b72b-a8aa-47ec-ad3a-0d2869652914
+ref table Region_Master
+ref table Store_Master
+ref table Vendor_Master
+ref table LocalDateTable_0d4fe106-2cad-4074-a8ff-8b7e2c8b9918
+ref table LocalDateTable_4cc4f77c-9eb8-48b3-ab93-76cc754a7c3f
+ref table LocalDateTable_4a9b4f08-0ac6-48db-93b8-5a4948a4076b
+ref table LocalDateTable_49af5222-fae9-43ed-8726-5f3a6a27a8cf
+ref table LocalDateTable_5c1d3e85-8ac1-4fbe-98d9-ff650f998091
+ref table LocalDateTable_840d452c-42da-4d26-b106-54151c8ad5c8
+ref table LocalDateTable_d75d98e3-5a99-4816-a934-e08299e4af29
+ref table LocalDateTable_b27cc1b3-f440-4be3-ad29-84c6693da4a0
+ref table LocalDateTable_6b3a48d5-ef76-4fe8-9e85-080b3b4ef9fd
+ref table 'AP Measures'
+ref table 'AR Measures'
+ref table 'Risk Control Measures'
+ref table 'Ageing Bucket'
+ref table 'Exposure Component'
+
+ref cultureInfo en-US
+

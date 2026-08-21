@@ -1,0 +1,185 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU07",
+      "reportVersionAtImport": {
+        "visual": "2.11.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU07",
+          "path": "BaseThemes/CY26SU07.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "_0D5C3C7E-E821-494B-B350-F6153692698660190133.png",
+          "path": "_0D5C3C7E-E821-494B-B350-F6153692698660190133.png",
+          "type": "Image"
+        },
+        {
+          "name": "_0D5C3C7E-E821-494B-B350-F61537074657058026245.png",
+          "path": "_0D5C3C7E-E821-494B-B350-F61537074657058026245.png",
+          "type": "Image"
+        },
+        {
+          "name": "abstract-background-with-pink-30635519535362443.avif",
+          "path": "abstract-background-with-pink-30635519535362443.avif",
+          "type": "Image"
+        },
+        {
+          "name": "finance-logo-removebg-preview6910054275760106.png",
+          "path": "finance-logo-removebg-preview6910054275760106.png",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_99ymtb930568132021895555.png",
+          "path": "Gemini_Generated_Image_99ymtb930568132021895555.png",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_99ymtb94256726360407995.png",
+          "path": "Gemini_Generated_Image_99ymtb94256726360407995.png",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_a7kt9oa1723231505970918.png",
+          "path": "Gemini_Generated_Image_a7kt9oa1723231505970918.png",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_u0ncpvu4995208693102594.png",
+          "path": "Gemini_Generated_Image_u0ncpvu4995208693102594.png",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_u0ncpvu8792401603369084.png",
+          "path": "Gemini_Generated_Image_u0ncpvu8792401603369084.png",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_viyv2dv8190096815506757.png",
+          "path": "Gemini_Generated_Image_viyv2dv8190096815506757.png",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_wpo2hlw921272387737856.png",
+          "path": "Gemini_Generated_Image_wpo2hlw921272387737856.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-alert-3207441500210769758.png",
+          "path": "icons8-alert-3207441500210769758.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-alert-32264437887115757.png",
+          "path": "icons8-alert-32264437887115757.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-calendar-48002648964820218369.png",
+          "path": "icons8-calendar-48002648964820218369.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-expired-3224804469020386588.png",
+          "path": "icons8-expired-3224804469020386588.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-file-invoice-329443014586919422.png",
+          "path": "icons8-file-invoice-329443014586919422.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-one-page-323336493113579396.png",
+          "path": "icons8-one-page-323336493113579396.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-pages-323968702569611212.png",
+          "path": "icons8-pages-323968702569611212.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-payment-328714984817977224.png",
+          "path": "icons8-payment-328714984817977224.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-pending-325966374914386748.png",
+          "path": "icons8-pending-325966374914386748.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-pending-326096095789858224.png",
+          "path": "icons8-pending-326096095789858224.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-pending-327668610986207686.png",
+          "path": "icons8-pending-327668610986207686.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-two-pages-329957314560861095.png",
+          "path": "icons8-two-pages-329957314560861095.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "filterPaneHiddenInEditMode": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}

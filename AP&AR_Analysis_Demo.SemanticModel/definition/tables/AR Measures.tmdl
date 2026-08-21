@@ -1,0 +1,363 @@
+table 'AR Measures'
+	lineageTag: 8b4dfb93-ca75-470f-adf9-0959ce5ceab2
+
+	measure 'AR Invoiced' =
+			
+			SUM ( AR_Invoices[InvoiceAmount] )
+		lineageTag: 6c1ef5a0-1589-4b2e-b5f9-b17b61c62444
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Received Amount' =
+			
+			SUM ( AR_Receipts[AmountReceived] )
+		lineageTag: 52eac73d-a169-40e1-a5a8-f482fe164ae1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outstanding Receivable' =
+			
+			VAR InvoiceBalances =
+			    ADDCOLUMNS (
+			        VALUES ( AR_Invoices[InvoiceID] ),
+			        "@InvoiceAmount",
+			            CALCULATE (
+			                SUM ( AR_Invoices[InvoiceAmount] )
+			            ),
+			        "@ReceivedAmount",
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AR_Receipts[AmountReceived] )
+			                ),
+			                0
+			            )
+			    )
+			RETURN
+			    SUMX (
+			        InvoiceBalances,
+			        MAX (
+			            0,
+			            [@InvoiceAmount] - [@ReceivedAmount]
+			        )
+			    )
+		lineageTag: 8dcb2f05-f6b8-4df5-8eba-ed9002c7bcad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Overdue Receivable' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			VAR InvoiceBalances =
+			    ADDCOLUMNS (
+			        VALUES ( AR_Invoices[InvoiceID] ),
+			        "@InvoiceAmount",
+			            CALCULATE (
+			                SUM ( AR_Invoices[InvoiceAmount] )
+			            ),
+			        "@ReceivedAmount",
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AR_Receipts[AmountReceived] )
+			                ),
+			                0
+			            ),
+			        "@DueDate",
+			            CALCULATE (
+			                MAX ( AR_Invoices[DueDate] )
+			            )
+			    )
+			RETURN
+			    SUMX (
+			        FILTER (
+			            InvoiceBalances,
+			            [@InvoiceAmount] - [@ReceivedAmount] > 0
+			                && NOT ISBLANK ( [@DueDate] )
+			                && [@DueDate] < SnapshotDate
+			        ),
+			        MAX (
+			            0,
+			            [@InvoiceAmount] - [@ReceivedAmount]
+			        )
+			    )
+		lineageTag: f58e95e4-2337-4f8e-9b79-72edfef1f970
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '90+ Days Receivable' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			VAR InvoiceBalances =
+			    ADDCOLUMNS (
+			        VALUES ( AR_Invoices[InvoiceID] ),
+			        "@InvoiceAmount",
+			            CALCULATE (
+			                SUM ( AR_Invoices[InvoiceAmount] )
+			            ),
+			        "@ReceivedAmount",
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AR_Receipts[AmountReceived] )
+			                ),
+			                0
+			            ),
+			        "@DueDate",
+			            CALCULATE (
+			                MAX ( AR_Invoices[DueDate] )
+			            )
+			    )
+			RETURN
+			    SUMX (
+			        FILTER (
+			            InvoiceBalances,
+			            [@InvoiceAmount] - [@ReceivedAmount] > 0
+			                && NOT ISBLANK ( [@DueDate] )
+			                && DATEDIFF (
+			                    [@DueDate],
+			                    SnapshotDate,
+			                    DAY
+			                ) > 90
+			        ),
+			        MAX (
+			            0,
+			            [@InvoiceAmount] - [@ReceivedAmount]
+			        )
+			    )
+		lineageTag: 39d77b51-f203-4300-b422-d1a2557bfa2c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Received %' =
+			
+			DIVIDE (
+			    [Received Amount],
+			    [AR Invoiced],
+			    0
+			)
+		lineageTag: bba6482e-12db-4f4b-b1ab-455feac59cf5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outstanding Receivable %' =
+			
+			DIVIDE (
+			    [Outstanding Receivable],
+			    [AR Invoiced],
+			    0
+			)
+		lineageTag: 86a02763-b3ab-4cc4-9783-2c651a668518
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Overdue % of Outstanding AR' =
+			
+			DIVIDE (
+			    [Overdue Receivable],
+			    [Outstanding Receivable],
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2f0beea8-bc70-4637-bb06-745cc283becd
+
+	measure '90+ % of Outstanding AR' =
+			
+			DIVIDE (
+			    [90+ Days Receivable],
+			    [Outstanding Receivable],
+			    0
+			)
+		lineageTag: c0511d6e-0108-416a-9549-d0b7d7969d89
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AR Invoice Count' =
+			
+			DISTINCTCOUNT (
+			    AR_Invoices[InvoiceID]
+			)
+		formatString: 0
+		lineageTag: 183292dc-c38a-46be-84eb-ddf74b493e27
+
+	measure 'Received Invoice Count' =
+			
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( AR_Invoices[InvoiceID] ),
+			        VAR InvoiceAmount =
+			            CALCULATE (
+			                SUM ( AR_Invoices[InvoiceAmount] )
+			            )
+			        VAR ReceivedAmount =
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AR_Receipts[AmountReceived] )
+			                ),
+			                0
+			            )
+			        RETURN
+			            InvoiceAmount > 0
+			                && ReceivedAmount >= InvoiceAmount
+			    )
+			)
+		formatString: 0
+		lineageTag: 1485a584-d83e-4005-ba53-a875854933e1
+
+	measure 'Outstanding Invoice Count AR' =
+			
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( AR_Invoices[InvoiceID] ),
+			        VAR InvoiceAmount =
+			            CALCULATE (
+			                SUM ( AR_Invoices[InvoiceAmount] )
+			            )
+			        VAR ReceivedAmount =
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AR_Receipts[AmountReceived] )
+			                ),
+			                0
+			            )
+			        RETURN
+			            InvoiceAmount - ReceivedAmount > 0
+			    )
+			)
+		formatString: 0
+		lineageTag: a1ebc19d-1d56-4e10-accc-6138940dca45
+
+	measure 'Overdue Invoice Count AR' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( AR_Invoices[InvoiceID] ),
+			            VAR InvoiceAmount =
+			                CALCULATE (
+			                    SUM ( AR_Invoices[InvoiceAmount] )
+			                )
+			            VAR ReceivedAmount =
+			                COALESCE (
+			                    CALCULATE (
+			                        SUM ( AR_Receipts[AmountReceived] )
+			                    ),
+			                    0
+			                )
+			            VAR DueDate =
+			                CALCULATE (
+			                    MAX ( AR_Invoices[DueDate] )
+			                )
+			            RETURN
+			                InvoiceAmount - ReceivedAmount > 0
+			                    && NOT ISBLANK ( DueDate )
+			                    && DueDate < SnapshotDate
+			        )
+			    )
+		formatString: 0
+		lineageTag: c24db327-7137-4bb7-8ba6-5da8d2f84295
+
+	measure '90+ Days Invoice Count AR' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( AR_Invoices[InvoiceID] ),
+			            VAR InvoiceAmount =
+			                CALCULATE (
+			                    SUM ( AR_Invoices[InvoiceAmount] )
+			                )
+			            VAR ReceivedAmount =
+			                COALESCE (
+			                    CALCULATE (
+			                        SUM ( AR_Receipts[AmountReceived] )
+			                    ),
+			                    0
+			                )
+			            VAR DueDate =
+			                CALCULATE (
+			                    MAX ( AR_Invoices[DueDate] )
+			                )
+			            RETURN
+			                InvoiceAmount - ReceivedAmount > 0
+			                    && NOT ISBLANK ( DueDate )
+			                    && DATEDIFF (
+			                        DueDate,
+			                        SnapshotDate,
+			                        DAY
+			                    ) > 90
+			        )
+			    )
+		formatString: 0
+		lineageTag: 812a1b85-0a56-4afb-90a5-78d588f9f0db
+
+	measure 'AR Settlement Check' =
+			
+			[AR Invoiced]
+			    - [Received Amount]
+			    - [Outstanding Receivable]
+		lineageTag: 5aaf8e40-49b5-48e5-9607-65f1882e2b6a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Current Receivable' =
+			
+			CALCULATE (
+			    [Outstanding Receivable],
+			    AR_Invoices[AR Ageing Bucket] = "Current"
+			)
+		lineageTag: 893a14ab-5228-4aa8-9fa9-386bce08e83e
+
+	measure '1-30 Days Receivable' =
+			
+			CALCULATE (
+			    [Outstanding Receivable],
+			    AR_Invoices[AR Ageing Bucket] = "1–30 Days"
+			)
+		lineageTag: 7f2d4759-ca93-4a2b-b1da-c23904a38e9d
+
+	measure '31-60 Days Receivable' =
+			
+			CALCULATE (
+			    [Outstanding Receivable],
+			    AR_Invoices[AR Ageing Bucket] = "31–60 Days"
+			)
+		lineageTag: 97e93c7c-2949-4f71-ba90-d4909506c30c
+
+	measure '61-90 Days Receivable' =
+			
+			CALCULATE (
+			    [Outstanding Receivable],
+			    AR_Invoices[AR Ageing Bucket] = "61–90 Days"
+			)
+		lineageTag: 7072888f-0bcf-43ad-8597-5c2269b8231b
+
+	measure 'Outstanding % (AR)' = DIVIDE([Outstanding Receivable], [Outstanding Receivable] + [Received Amount])
+		lineageTag: 8e3b176b-962b-4ece-baca-106b47fe47ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Measure Group'
+		lineageTag: a7a219e9-8ec3-4785-ab01-005fae38f296
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Measure Group]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'AR Measures' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Measure Group", STRING,
+				    {
+				        { "Accounts Receivable" }
+				    }
+				)
+
+	annotation PBI_Id = aade8dd4851b4fa798008b96b051d20c
+

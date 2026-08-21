@@ -1,0 +1,110 @@
+table 'Ageing Bucket'
+	lineageTag: a92461be-0890-4db7-83e3-ea2dc3b17489
+
+	measure 'Total Outstanding Exposure by Ageing' =
+			
+			VAR SelectedBucket =
+			    SELECTEDVALUE ( 'Ageing Bucket'[Ageing Bucket] )
+			
+			VAR APAmount =
+			    SWITCH (
+			        SelectedBucket,
+			        "Current",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                AP_Invoices[AP Ageing Bucket] = "Current"
+			            ),
+			        "1–30 Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                AP_Invoices[AP Ageing Bucket] = "1–30 Days"
+			            ),
+			        "31–60 Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                AP_Invoices[AP Ageing Bucket] = "31–60 Days"
+			            ),
+			        "61–90 Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                AP_Invoices[AP Ageing Bucket] = "61–90 Days"
+			            ),
+			        "90+ Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                AP_Invoices[AP Ageing Bucket] = "90+ Days"
+			            )
+			    )
+			
+			VAR ARAmount =
+			    SWITCH (
+			        SelectedBucket,
+			        "Current",
+			            CALCULATE (
+			                [Outstanding Receivable],
+			                AR_Invoices[AR Ageing Bucket] = "Current"
+			            ),
+			        "1–30 Days",
+			            CALCULATE (
+			                [Outstanding Receivable],
+			                AR_Invoices[AR Ageing Bucket] = "1–30 Days"
+			            ),
+			        "31–60 Days",
+			            CALCULATE (
+			                [Outstanding Receivable],
+			                AR_Invoices[AR Ageing Bucket] = "31–60 Days"
+			            ),
+			        "61–90 Days",
+			            CALCULATE (
+			                [Outstanding Receivable],
+			                AR_Invoices[AR Ageing Bucket] = "61–90 Days"
+			            ),
+			        "90+ Days",
+			            CALCULATE (
+			                [Outstanding Receivable],
+			                AR_Invoices[AR Ageing Bucket] = "90+ Days"
+			            )
+			    )
+			
+			RETURN
+			    APAmount + ARAmount
+		lineageTag: 04e1ba77-4f13-46c3-a5a2-50b386e24a18
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ageing Bucket'
+		lineageTag: 1c3ac0d1-5c9d-45ef-9edd-a401c62256d6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ageing Bucket]
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		formatString: 0
+		lineageTag: d7f21387-23e7-4689-887d-8f2a7e677083
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Ageing Bucket' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Ageing Bucket", STRING,
+				    "Sort Order", INTEGER,
+				    {
+				        { "Current", 1 },
+				        { "1–30 Days", 2 },
+				        { "31–60 Days", 3 },
+				        { "61–90 Days", 4 },
+				        { "90+ Days", 5 }
+				    }
+				)
+
+	annotation PBI_Id = 6a62ee073819499b91b12b29870eb3b3
+

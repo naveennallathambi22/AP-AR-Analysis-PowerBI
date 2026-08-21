@@ -1,0 +1,19 @@
+# Power BI local/cache files
+.pbi/
+**/.pbi/
+
+# Power BI temporary files
+*.tmp
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# VS Code / editor files
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc

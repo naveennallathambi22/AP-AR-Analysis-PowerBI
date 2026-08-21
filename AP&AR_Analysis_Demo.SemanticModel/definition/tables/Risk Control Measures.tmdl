@@ -1,0 +1,181 @@
+table 'Risk Control Measures'
+	lineageTag: ba2834e2-4aba-43ac-be07-aaaf2d5f9144
+
+	measure 'Outstanding Payable RC' =
+			
+			[Outstanding Payable]
+		lineageTag: e33240f5-df87-4d8e-969b-5db045d25f9b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outstanding Receivable RC' =
+			
+			[Outstanding Receivable]
+		lineageTag: 149dbc0e-2c14-422d-8836-8e29cfb43543
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Overdue Payable RC' =
+			
+			[Overdue Payable]
+		lineageTag: 90792e03-d57a-4766-b414-2fb514d5d4fb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Overdue Receivable RC' =
+			
+			[Overdue Receivable]
+		lineageTag: 89f8ec43-d95a-4242-a97f-74b4dd01a993
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '90+ Days Total Exposure' =
+			
+			[90+ Days Payable]
+			    + [90+ Days Receivable]
+		lineageTag: 1189bcf9-5ebc-4b56-aa40-ddc363011ed2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Outstanding Exposure'
+		lineageTag: 7cf3a9f2-c094-4349-82aa-6a746a9a2348
+
+	measure 'Total Overdue Exposure RC' =
+			
+			[Overdue Payable]
+			    + [Overdue Receivable]
+		lineageTag: bab31dcc-6f0a-41f7-b00f-fe627442773f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AP vs AR Outstanding Difference' =
+			
+			[Outstanding Payable]
+			    - [Outstanding Receivable]
+		lineageTag: 11aed226-2d7d-4107-9d20-b33e05b79cbe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AP vs AR Overdue Difference' =
+			
+			[Overdue Payable]
+			    - [Overdue Receivable]
+		lineageTag: 216a2cd4-be75-4207-a6d0-f22a99a2eb45
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AP Outstanding Share' =
+			
+			DIVIDE (
+			    [Outstanding Payable],
+			    [Total Outstanding Exposure],
+			    0
+			)
+		lineageTag: c9fb3c99-50a8-4882-b783-c1f093eb7382
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AR Outstanding Share' =
+			
+			DIVIDE (
+			    [Outstanding Receivable],
+			    [Total Outstanding Exposure],
+			    0
+			)
+		lineageTag: 5940cd41-f859-4ece-80fb-b517d93e5a19
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AP Overdue Share' =
+			
+			DIVIDE (
+			    [Overdue Payable],
+			    [Total Overdue Exposure],
+			    0
+			)
+		lineageTag: 5f1a6992-38cf-4418-ba82-5af73841c0c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AP 90+ Share' =
+			
+			DIVIDE (
+			    [90+ Days Payable],
+			    [90+ Days Total Exposure],
+			    0
+			)
+		lineageTag: 079ed36b-3e7c-4b7a-b3d8-425a94095ba3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AR 90+ Share' =
+			
+			DIVIDE (
+			    [90+ Days Receivable],
+			    [90+ Days Total Exposure],
+			    0
+			)
+		lineageTag: 3f226ee3-7c9d-489c-9bab-5e5af8d82763
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Current Total Exposure' =
+			
+			[Current Payable]
+			    + [Current Receivable]
+		lineageTag: ca7756dd-e7c8-4b66-a881-bb1fc7f717f4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '1-30 Days Total Exposure' =
+			
+			[1-30 Days Payable]
+			    + [1-30 Days Receivable]
+		lineageTag: 298ae390-fdee-460d-a5d3-10b6aa8d9641
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '31-60 Days Total Exposure' =
+			
+			[31-60 Days Payable]
+			    + [31-60 Days Receivable]
+		lineageTag: 43dd05db-adf6-4474-88c0-8606325b85c5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '61-90 Days Total Exposure' =
+			
+			[61-90 Days Payable]
+			    + [61-90 Days Receivable]
+		lineageTag: e48692fd-0be9-44f4-90f5-74dc0647ccc0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Net AP AR Exposure' =
+			
+			[Outstanding Receivable] - [Outstanding Payable]
+		lineageTag: 61f41224-cf9d-445b-84b3-763f911daab5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Measure Group'
+		lineageTag: b7a71006-9bfa-4f85-b6fc-7b2ba5b15190
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Measure Group]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Risk Control Measures' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Measure Group", STRING,
+				    {
+				        { "AP & AR Risk Control" }
+				    }
+				)
+
+	annotation PBI_Id = 9c28b6c538ac4d5f9b6edf0e75c1acc7
+

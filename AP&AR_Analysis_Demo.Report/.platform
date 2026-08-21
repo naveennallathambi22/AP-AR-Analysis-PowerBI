@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AP&AR_Analysis_Demo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1f9b8fa7-28bc-472b-8221-cb43b7d85c91"
+  }
+}

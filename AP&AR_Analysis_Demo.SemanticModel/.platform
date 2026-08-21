@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "AP&AR_Analysis_Demo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2dd80865-0e13-47aa-8bd5-ed1fc8693fd8"
+  }
+}

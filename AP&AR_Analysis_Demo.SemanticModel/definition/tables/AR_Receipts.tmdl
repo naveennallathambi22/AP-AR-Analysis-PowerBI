@@ -1,0 +1,101 @@
+table AR_Receipts
+	lineageTag: 40e12f0a-0b35-4f7f-a6fc-01755ba6d973
+
+	column ReceiptID
+		dataType: string
+		lineageTag: fa98f8a8-1fd2-4102-a15d-35c4e33344fb
+		summarizeBy: none
+		sourceColumn: ReceiptID
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceID
+		dataType: string
+		lineageTag: fbc3cb61-15b2-43f2-b7aa-05947bdf655e
+		summarizeBy: none
+		sourceColumn: InvoiceID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 5ad55bd2-34d8-4f38-82b5-b297d76f068b
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReceiptDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7e83d11d-7f99-4a28-a39c-dd3e87711dc7
+		summarizeBy: none
+		sourceColumn: ReceiptDate
+
+		variation Variation
+			isDefault
+			relationship: 81d9eaac-4d86-461b-8c5e-f495f60a7044
+			defaultHierarchy: LocalDateTable_840d452c-42da-4d26-b106-54151c8ad5c8.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AmountReceived
+		dataType: double
+		lineageTag: d2ff2d99-c3f3-44af-bcb6-c50216f5b90a
+		summarizeBy: sum
+		sourceColumn: AmountReceived
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PaymentMethod
+		dataType: string
+		lineageTag: 7550c6de-b6bd-47a9-b386-ffe102e09624
+		summarizeBy: none
+		sourceColumn: PaymentMethod
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferenceNumber
+		dataType: string
+		lineageTag: c12c4121-e84d-41a3-8f19-dc9fdd5e2de1
+		summarizeBy: none
+		sourceColumn: ReferenceNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 8b1cf991-381d-4c7f-bfbd-37abdc91a040
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReceiptStatus
+		dataType: string
+		lineageTag: 3fee5d86-2977-41d8-9ac3-2a5bdae9641a
+		summarizeBy: none
+		sourceColumn: ReceiptStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AR_Receipts = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\navee\Documents\AP&AR_Data_Clean\AR_Receipts.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"ReceiptID", type text}, {"InvoiceID", type text}, {"CustomerID", type text}, {"ReceiptDate", Int64.Type}, {"AmountReceived", type number}, {"PaymentMethod", type text}, {"ReferenceNumber", type text}, {"Currency", type text}, {"ReceiptStatus", type text}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed column type",{{"ReceiptDate", type date}})
+				in
+				  #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,52 @@
+table 'Exposure Component'
+	lineageTag: 0dba523e-519a-418f-b15a-a3e66ac5d864
+
+	measure 'Exposure Waterfall Value' =
+			
+			VAR Component =
+			    SELECTEDVALUE ( 'Exposure Component'[Component] )
+			
+			RETURN
+			    SWITCH (
+			        Component,
+			        "Outstanding Receivable", [Outstanding Receivable],
+			        "Outstanding Payable", -[Outstanding Payable]
+			    )
+		lineageTag: a491be34-41eb-4bf9-b17d-445d724e7f93
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Component
+		lineageTag: 89fff199-90e0-476f-8c2f-387b30053fa5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Component]
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		formatString: 0
+		lineageTag: 271a24a2-50f1-476a-b8f4-3c42a8035c14
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Exposure Component' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Component", STRING,
+				    "Sort Order", INTEGER,
+				    {
+				        { "Outstanding Receivable", 1 },
+				        { "Outstanding Payable", 2 },
+				        { "Net Exposure", 3 }
+				    }
+				)
+
+	annotation PBI_Id = 2df627a6faee4483a8b5225c448fb3e1
+

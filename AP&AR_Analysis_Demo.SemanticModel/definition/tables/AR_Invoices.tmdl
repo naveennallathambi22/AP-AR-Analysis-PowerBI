@@ -1,0 +1,199 @@
+table AR_Invoices
+	lineageTag: c8482df8-25f3-491b-94b8-97e0e8096fb1
+
+	column InvoiceID
+		dataType: string
+		lineageTag: 8e80d3aa-c938-4929-a36b-e45829068b07
+		summarizeBy: none
+		sourceColumn: InvoiceID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 654558af-4676-4ed6-a735-7db89368ec39
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreID
+		dataType: string
+		lineageTag: b4727bb4-773d-4250-877c-2159d0bc888a
+		summarizeBy: none
+		sourceColumn: StoreID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionCode
+		dataType: string
+		lineageTag: 559fa1fd-227c-424d-be2b-08a55cab7bbc
+		summarizeBy: none
+		sourceColumn: RegionCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: edbabc9f-5ffd-463e-86a2-a1b28234a0cd
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DueDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7854883e-4935-4075-837c-4855a5750e88
+		summarizeBy: none
+		sourceColumn: DueDate
+
+		variation Variation
+			isDefault
+			relationship: 534e1bf3-f7d4-4ab9-a2fa-e5cd80906ccc
+			defaultHierarchy: LocalDateTable_49af5222-fae9-43ed-8726-5f3a6a27a8cf.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PaymentTermsDays
+		dataType: int64
+		formatString: 0
+		lineageTag: af43cef0-1a26-43ee-b0c8-a82c4c919da9
+		summarizeBy: sum
+		sourceColumn: PaymentTermsDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 8230a8be-fe7f-4c8d-8b4c-f9560e94d67b
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceAmount
+		dataType: double
+		lineageTag: 76981a1a-3be7-4264-a15a-b269b608182f
+		summarizeBy: sum
+		sourceColumn: InvoiceAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Disputed
+		dataType: string
+		lineageTag: 466045b3-8de7-4775-9ee4-42612d2a0eb5
+		summarizeBy: none
+		sourceColumn: Disputed
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceStatus
+		dataType: string
+		lineageTag: 91b5008d-bd3e-48b2-b3d3-c7a361c60a34
+		summarizeBy: none
+		sourceColumn: InvoiceStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaperlessBill
+		dataType: string
+		lineageTag: b922487d-f016-498b-95cb-a6c58d9e963e
+		summarizeBy: none
+		sourceColumn: PaperlessBill
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaperlessDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a7ff95c0-126e-4900-adfd-8697ec3b7fb1
+		summarizeBy: none
+		sourceColumn: PaperlessDate
+
+		variation Variation
+			isDefault
+			relationship: 7a52a413-28a9-46ce-a4d7-4d8fbb604249
+			defaultHierarchy: LocalDateTable_5c1d3e85-8ac1-4fbe-98d9-ff650f998091.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'AR Ageing Bucket' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			VAR OverdueDays =
+			    DATEDIFF (
+			        AR_Invoices[DueDate],
+			        SnapshotDate,
+			        DAY
+			    )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( AR_Invoices[DueDate] ), "Current",
+			        OverdueDays <= 0, "Current",
+			        OverdueDays <= 30, "1–30 Days",
+			        OverdueDays <= 60, "31–60 Days",
+			        OverdueDays <= 90, "61–90 Days",
+			        "90+ Days"
+			    )
+		lineageTag: 02f7a9f8-3cb5-476f-b0ec-0baebf4a5200
+		summarizeBy: none
+		sortByColumn: 'AR Ageing Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AR Ageing Sort' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			VAR OverdueDays =
+			    DATEDIFF (
+			        AR_Invoices[DueDate],
+			        SnapshotDate,
+			        DAY
+			    )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( AR_Invoices[DueDate] ), 1,
+			        OverdueDays <= 0, 1,
+			        OverdueDays <= 30, 2,
+			        OverdueDays <= 60, 3,
+			        OverdueDays <= 90, 4,
+			        5
+			    )
+		formatString: 0
+		lineageTag: f5f9a18f-b5d3-4ac6-8560-e68e503616d9
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AR_Invoices = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\navee\Documents\AP&AR_Data_Clean\AR_Invoices.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"InvoiceID", type text}, {"CustomerID", type text}, {"StoreID", type text}, {"RegionCode", type text}, {"InvoiceDate", Int64.Type}, {"DueDate", Int64.Type}, {"PaymentTermsDays", Int64.Type}, {"Currency", type text}, {"InvoiceAmount", type number}, {"Disputed", type text}, {"InvoiceStatus", type text}, {"PaperlessBill", type text}, {"PaperlessDate", Int64.Type}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed column type",{{"InvoiceDate", type date}, {"DueDate", type date}, {"PaperlessDate", type date}})
+				in
+				  #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,108 @@
+table Vendor_Master
+	lineageTag: 885b4462-d907-47f2-baf0-4c362518b6f2
+
+	column VendorID
+		dataType: string
+		lineageTag: 40643cc4-ed0e-4c57-91ac-8fc82d6dfd6c
+		summarizeBy: none
+		sourceColumn: VendorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorName
+		dataType: string
+		lineageTag: e22ca2a0-292c-42c6-bd4a-a28e73b80d74
+		summarizeBy: none
+		sourceColumn: VendorName
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorType
+		dataType: string
+		lineageTag: 6ea8d025-dd6f-4e93-a032-7d80e8719ac0
+		summarizeBy: none
+		sourceColumn: VendorType
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorCategory
+		dataType: string
+		lineageTag: eb35f604-0cc7-4011-a04b-d98ccd4b3450
+		summarizeBy: none
+		sourceColumn: VendorCategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Industry
+		dataType: string
+		lineageTag: 1aa2f8b9-cf12-4ef0-ac76-a47e69260dfd
+		summarizeBy: none
+		sourceColumn: Industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionCode
+		dataType: string
+		lineageTag: 2d76a17c-1e20-4c4f-824a-0fd9d0860b6a
+		summarizeBy: none
+		sourceColumn: RegionCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: b265a535-d44b-4cc2-ab7b-f29a783ab94b
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorSince
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c9dedbb8-9a16-412b-ba68-56190e44c636
+		summarizeBy: none
+		sourceColumn: VendorSince
+
+		variation Variation
+			isDefault
+			relationship: dd750dc9-5109-400d-9f6f-75d96d039137
+			defaultHierarchy: LocalDateTable_6b3a48d5-ef76-4fe8-9e85-080b3b4ef9fd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PaymentTermsDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 389ac426-efaf-4b79-9d05-17ff734872fa
+		summarizeBy: sum
+		sourceColumn: PaymentTermsDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorStatus
+		dataType: string
+		lineageTag: c240b6b1-38ca-4d97-a637-e218a7be4dcb
+		summarizeBy: none
+		sourceColumn: VendorStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Vendor_Master = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\navee\Documents\AP&AR_Data_Clean\Vendor_Master.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"VendorID", type text}, {"VendorName", type text}, {"VendorType", type text}, {"VendorCategory", type text}, {"Industry", type text}, {"RegionCode", type text}, {"City", type text}, {"VendorSince", Int64.Type}, {"PaymentTermsDays", Int64.Type}, {"VendorStatus", type text}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed column type",{{"VendorSince", type date}})
+				in
+				  #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

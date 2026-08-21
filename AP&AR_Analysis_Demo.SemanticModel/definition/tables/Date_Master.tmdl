@@ -1,0 +1,150 @@
+table Date_Master
+	lineageTag: abb26110-d867-4bb9-8fa3-d509d10120e1
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b1385c57-1fe8-40f0-87fa-be4e193207a7
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 30a69453-dca4-4c87-9b56-f0d9cc3346ad
+			defaultHierarchy: LocalDateTable_b27cc1b3-f440-4be3-ad29-84c6693da4a0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 1eb30abe-80ce-4d0e-bdad-1631ffdd7e74
+		summarizeBy: count
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c3de2d4-67df-411f-9f7b-ba67e97a0262
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 24c2bb83-3b82-4020-87e0-0c3182ee3129
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: b4a703ca-e0e2-432a-b9bf-a8c662a2b992
+		summarizeBy: sum
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: b9fb5bb5-bfe0-460a-b3d8-529c14bb9d40
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c4ff2d55-cee1-4bcb-be7f-c3cdd241a0e6
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+		variation Variation
+			isDefault
+			relationship: 4b90252d-1d38-426d-bb18-59eaf2ed65b3
+			defaultHierarchy: LocalDateTable_4f18b72b-a8aa-47ec-ad3a-0d2869652914.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column WeekNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 04414da7-1531-4e65-97d4-b9deeec06e4e
+		summarizeBy: sum
+		sourceColumn: WeekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 80cf556c-e20f-4dc7-9a4a-dbe1d34afd68
+		summarizeBy: sum
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayName
+		dataType: string
+		lineageTag: 5742f829-e3fd-493f-b067-69a86f28cb98
+		summarizeBy: none
+		sourceColumn: DayName
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsMonthEnd
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6a2494c8-eba2-4e60-9c77-f8f7fa2095c8
+		summarizeBy: none
+		sourceColumn: IsMonthEnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsQuarterEnd
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0ec0b4f0-c14a-4baa-a817-0106f7796275
+		summarizeBy: none
+		sourceColumn: IsQuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsYearEnd
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 26491c06-a674-4155-9425-a3dddfc8bcad
+		summarizeBy: none
+		sourceColumn: IsYearEnd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date_Master = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\navee\Documents\AP&AR_Data_Clean\Date_Master.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Date", Int64.Type}, {"DateKey", Int64.Type}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNumber", Int64.Type}, {"MonthName", type text}, {"YearMonth", type date}, {"WeekNumber", Int64.Type}, {"Day", Int64.Type}, {"DayName", type text}, {"IsMonthEnd", type logical}, {"IsQuarterEnd", type logical}, {"IsYearEnd", type logical}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed column type",{{"Date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

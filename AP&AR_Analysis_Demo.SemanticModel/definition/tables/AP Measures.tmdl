@@ -1,0 +1,439 @@
+table 'AP Measures'
+	lineageTag: 1d1c48f6-01f4-44f5-abcb-af16f7d95a06
+
+	measure 'AP Invoiced' =
+			
+			SUM ( AP_Invoices[InvoiceAmount] )
+		lineageTag: 2f7e16d4-f176-4a3b-9828-1a0cd8405c3f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Paid Amount' =
+			
+			SUM ( AP_Payments[AmountPaid] )
+		lineageTag: 4ba0e774-d6a3-4242-9234-6bb9a30a1961
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outstanding Payable' =
+			
+			VAR InvoiceBalances =
+			    ADDCOLUMNS (
+			        VALUES ( AP_Invoices[InvoiceID] ),
+			        "@InvoiceAmount",
+			            CALCULATE (
+			                SUM ( AP_Invoices[InvoiceAmount] )
+			            ),
+			        "@PaidAmount",
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AP_Payments[AmountPaid] )
+			                ),
+			                0
+			            )
+			    )
+			RETURN
+			    SUMX (
+			        InvoiceBalances,
+			        MAX (
+			            0,
+			            [@InvoiceAmount] - [@PaidAmount]
+			        )
+			    )
+		lineageTag: 2056e3df-4cc2-4f7e-9f4a-418584a14150
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Overdue Payable' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			VAR InvoiceBalances =
+			    ADDCOLUMNS (
+			        VALUES ( AP_Invoices[InvoiceID] ),
+			        "@InvoiceAmount",
+			            CALCULATE (
+			                SUM ( AP_Invoices[InvoiceAmount] )
+			            ),
+			        "@PaidAmount",
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AP_Payments[AmountPaid] )
+			                ),
+			                0
+			            ),
+			        "@DueDate",
+			            CALCULATE (
+			                MAX ( AP_Invoices[DueDate] )
+			            )
+			    )
+			RETURN
+			    SUMX (
+			        FILTER (
+			            InvoiceBalances,
+			            [@InvoiceAmount] - [@PaidAmount] > 0
+			                && NOT ISBLANK ( [@DueDate] )
+			                && [@DueDate] < SnapshotDate
+			        ),
+			        MAX ( 0, [@InvoiceAmount] - [@PaidAmount] )
+			    )
+		lineageTag: 654d261f-76ae-432e-b74b-7fae3a099cb0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '90+ Days Payable' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			VAR InvoiceBalances =
+			    ADDCOLUMNS (
+			        VALUES ( AP_Invoices[InvoiceID] ),
+			        "@InvoiceAmount",
+			            CALCULATE (
+			                SUM ( AP_Invoices[InvoiceAmount] )
+			            ),
+			        "@PaidAmount",
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AP_Payments[AmountPaid] )
+			                ),
+			                0
+			            ),
+			        "@DueDate",
+			            CALCULATE (
+			                MAX ( AP_Invoices[DueDate] )
+			            )
+			    )
+			RETURN
+			    SUMX (
+			        FILTER (
+			            InvoiceBalances,
+			            [@InvoiceAmount] - [@PaidAmount] > 0
+			                && NOT ISBLANK ( [@DueDate] )
+			                && DATEDIFF (
+			                    [@DueDate],
+			                    SnapshotDate,
+			                    DAY
+			                ) > 90
+			        ),
+			        MAX ( 0, [@InvoiceAmount] - [@PaidAmount] )
+			    )
+		lineageTag: 8ab357ff-e3ef-4125-a0bb-54d67ca0d9fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Paid %' =
+			
+			DIVIDE (
+			    [Paid Amount],
+			    [AP Invoiced],
+			    0
+			)
+		lineageTag: 43e92be4-380a-42f4-8792-e1daaf554338
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outstanding %' =
+			
+			DIVIDE (
+			    [Outstanding Payable],
+			    [AP Invoiced],
+			    0
+			)
+		lineageTag: 08dfd3aa-5133-4994-8e85-560bb4c65d14
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Overdue % of Outstanding' =
+			
+			DIVIDE (
+			    [Overdue Payable],
+			    [Outstanding Payable],
+			    0
+			)
+		lineageTag: 59c6baa2-306b-4f04-83d2-9a7a54a6e74c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '90+ % of Outstanding' =
+			
+			DIVIDE (
+			    [90+ Days Payable],
+			    [Outstanding Payable],
+			    0
+			)
+		lineageTag: 18b8629e-0db6-421a-8c09-35282118a196
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AP Invoice Count' =
+			
+			DISTINCTCOUNT (
+			    AP_Invoices[InvoiceID]
+			)
+		formatString: 0
+		lineageTag: cbc00148-c2e2-4295-8116-5ce76ec51888
+
+	measure 'Paid Invoice Count' =
+			
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( AP_Invoices[InvoiceID] ),
+			        VAR InvoiceAmount =
+			            CALCULATE (
+			                SUM ( AP_Invoices[InvoiceAmount] )
+			            )
+			        VAR PaidAmount =
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AP_Payments[AmountPaid] )
+			                ),
+			                0
+			            )
+			        RETURN
+			            InvoiceAmount > 0
+			                && PaidAmount >= InvoiceAmount
+			    )
+			)
+		formatString: 0
+		lineageTag: 7d0addde-7c9a-4d98-8938-2b7ea5341b8c
+
+	measure 'Outstanding Invoice Count' =
+			
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( AP_Invoices[InvoiceID] ),
+			        VAR InvoiceAmount =
+			            CALCULATE (
+			                SUM ( AP_Invoices[InvoiceAmount] )
+			            )
+			        VAR PaidAmount =
+			            COALESCE (
+			                CALCULATE (
+			                    SUM ( AP_Payments[AmountPaid] )
+			                ),
+			                0
+			            )
+			        RETURN
+			            InvoiceAmount - PaidAmount > 0
+			    )
+			)
+		formatString: 0
+		lineageTag: 15428fa5-b61a-4236-ae6c-3aa21d5bce51
+
+	measure 'Overdue Invoice Count' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( AP_Invoices[InvoiceID] ),
+			            VAR InvoiceAmount =
+			                CALCULATE (
+			                    SUM ( AP_Invoices[InvoiceAmount] )
+			                )
+			            VAR PaidAmount =
+			                COALESCE (
+			                    CALCULATE (
+			                        SUM ( AP_Payments[AmountPaid] )
+			                    ),
+			                    0
+			                )
+			            VAR DueDate =
+			                CALCULATE (
+			                    MAX ( AP_Invoices[DueDate] )
+			                )
+			            RETURN
+			                InvoiceAmount - PaidAmount > 0
+			                    && NOT ISBLANK ( DueDate )
+			                    && DueDate < SnapshotDate
+			        )
+			    )
+		formatString: 0
+		lineageTag: 00929b84-5e0e-428f-8bc7-7cd5b254d7c8
+
+	measure '90+ Days Invoice Count' =
+			
+			VAR SnapshotDate =
+			    DATE ( 2026, 7, 31 )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( AP_Invoices[InvoiceID] ),
+			            VAR InvoiceAmount =
+			                CALCULATE (
+			                    SUM ( AP_Invoices[InvoiceAmount] )
+			                )
+			            VAR PaidAmount =
+			                COALESCE (
+			                    CALCULATE (
+			                        SUM ( AP_Payments[AmountPaid] )
+			                    ),
+			                    0
+			                )
+			            VAR DueDate =
+			                CALCULATE (
+			                    MAX ( AP_Invoices[DueDate] )
+			                )
+			            RETURN
+			                InvoiceAmount - PaidAmount > 0
+			                    && NOT ISBLANK ( DueDate )
+			                    && DATEDIFF (
+			                        DueDate,
+			                        SnapshotDate,
+			                        DAY
+			                    ) > 90
+			        )
+			    )
+		formatString: 0
+		lineageTag: 68aed806-eb3f-4b92-8085-77cd97278d03
+
+	measure 'AP Settlement Check' =
+			
+			[AP Invoiced]
+			    - [Paid Amount]
+			    - [Outstanding Payable]
+		lineageTag: a71acafd-f688-40e0-a397-81ff4ddb27c7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Overdue Exposure' =
+			
+			[Overdue Payable]
+		lineageTag: 95cb916c-9ee3-4384-889e-810b637219af
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total 90+ Exposure' =
+			
+			[90+ Days Payable]
+		lineageTag: eb4859eb-97d7-464c-b957-b61560b02120
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Measure
+		lineageTag: 41aa1e48-1a06-4cf8-bba6-de592ac38c94
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	measure 'Outstanding Payable by Ageing' =
+			
+			[Outstanding Payable]
+		lineageTag: cf1e138e-8233-4829-9f42-ec4908ed6b6d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Current Payable' =
+			
+			CALCULATE (
+			    [Outstanding Payable],
+			    AP_Invoices[AP Ageing Bucket] = "Current"
+			)
+		lineageTag: c087d037-6151-48b6-8dd0-c2301c294202
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '1-30 Days Payable' =
+			
+			CALCULATE (
+			    [Outstanding Payable],
+			    AP_Invoices[AP Ageing Bucket] = "1–30 Days"
+			)
+		lineageTag: b5731313-eea2-4e35-80f2-1031dfaf0f55
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '31-60 Days Payable' =
+			
+			CALCULATE (
+			    [Outstanding Payable],
+			    AP_Invoices[AP Ageing Bucket] = "31–60 Days"
+			)
+		lineageTag: 6dbf35a6-673d-402c-b263-db463fffd766
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '61-90 Days Payable' =
+			
+			CALCULATE (
+			    [Outstanding Payable],
+			    AP_Invoices[AP Ageing Bucket] = "61–90 Days"
+			)
+		lineageTag: fa15cf8c-9a2a-475a-8e58-e1426047b551
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Vendor Overdue Payable' =
+			
+			[Overdue Payable]
+		lineageTag: 63913d6b-074a-4e56-ba30-af37ab001eba
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Regional Outstanding Payable' =
+			
+			[Outstanding Payable]
+		lineageTag: 22a4d679-dad5-4f33-9f14-0470d5b7ed96
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AP Outstanding by Ageing Test' =
+			
+			VAR SelectedBucket =
+			    SELECTEDVALUE ( 'Ageing Bucket'[Ageing Bucket] )
+			
+			RETURN
+			    SWITCH (
+			        SelectedBucket,
+			        "Current",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                KEEPFILTERS ( AP_Invoices[AP Ageing Bucket] = "Current" )
+			            ),
+			        "1–30 Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                KEEPFILTERS ( AP_Invoices[AP Ageing Bucket] = "1–30 Days" )
+			            ),
+			        "31–60 Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                KEEPFILTERS ( AP_Invoices[AP Ageing Bucket] = "31–60 Days" )
+			            ),
+			        "61–90 Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                KEEPFILTERS ( AP_Invoices[AP Ageing Bucket] = "61–90 Days" )
+			            ),
+			        "90+ Days",
+			            CALCULATE (
+			                [Outstanding Payable],
+			                KEEPFILTERS ( AP_Invoices[AP Ageing Bucket] = "90+ Days" )
+			            )
+			    )
+		lineageTag: 7b091384-1a81-4fec-bb4f-d41ce14da9ee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Measure Group'
+		lineageTag: 43edf2dc-b453-4927-842e-ecc5ec8f09d8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Measure Group]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'AP Measures' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Measure Group", STRING,
+				    {
+				        { "Accounts Payable" }
+				    }
+				)
+
+	annotation PBI_Id = d1ef858b59e14ceaa8eabd58de27439e
+

@@ -1,0 +1,111 @@
+table AP_Payments
+	lineageTag: 6ac29eb7-5947-4b8f-b494-4e85f64860f0
+
+	column PaymentID
+		dataType: string
+		lineageTag: 7501c1ac-3b2f-4910-abaa-a9e03582dd2b
+		summarizeBy: none
+		sourceColumn: PaymentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceID
+		dataType: string
+		lineageTag: 7fa50b6e-ee3b-453d-8fb6-ae657a786786
+		summarizeBy: none
+		sourceColumn: InvoiceID
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorID
+		dataType: string
+		lineageTag: 18f52bf1-ad0f-442b-b547-6383bd7f0bed
+		summarizeBy: none
+		sourceColumn: VendorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e8ee0204-9e0f-46a9-8421-35ef61b8d629
+		summarizeBy: none
+		sourceColumn: PaymentDate
+
+		variation Variation
+			isDefault
+			relationship: db774c89-5140-4cc4-910a-f9b3d17680ab
+			defaultHierarchy: LocalDateTable_4a9b4f08-0ac6-48db-93b8-5a4948a4076b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AmountPaid
+		dataType: double
+		lineageTag: 87c29bbe-e030-4192-8777-dad68723f77e
+		summarizeBy: sum
+		sourceColumn: AmountPaid
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PaymentMethod
+		dataType: string
+		lineageTag: 88666b7c-9df3-4277-9562-ac5d212bcfbf
+		summarizeBy: none
+		sourceColumn: PaymentMethod
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferenceNumber
+		dataType: string
+		lineageTag: dc039573-eb61-4536-8e0e-f60fd2aebc92
+		summarizeBy: none
+		sourceColumn: ReferenceNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 8296b473-2e67-4ecd-8566-055c57412032
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentStatus
+		dataType: string
+		lineageTag: f49bc4d7-825a-45c5-b117-868f1d522a3d
+		summarizeBy: none
+		sourceColumn: PaymentStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiscountTaken
+		dataType: double
+		lineageTag: 5e6e35cf-e1ec-4c47-bf0a-024064f094a1
+		summarizeBy: sum
+		sourceColumn: DiscountTaken
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition AP_Payments = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\navee\Documents\AP&AR_Data_Clean\AP_Payments.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"PaymentID", type text}, {"InvoiceID", type text}, {"VendorID", type text}, {"PaymentDate", Int64.Type}, {"AmountPaid", type number}, {"PaymentMethod", type text}, {"ReferenceNumber", type text}, {"Currency", type text}, {"PaymentStatus", type text}, {"DiscountTaken", type number}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed column type",{{"PaymentDate", type date}})
+				in
+				  #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

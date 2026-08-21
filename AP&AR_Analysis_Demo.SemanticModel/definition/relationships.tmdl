@@ -1,0 +1,90 @@
+relationship 4b90252d-1d38-426d-bb18-59eaf2ed65b3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date_Master.YearMonth
+	toColumn: LocalDateTable_4f18b72b-a8aa-47ec-ad3a-0d2869652914.Date
+
+relationship ecf3f957-3c8c-4c22-acc5-4890d6430b2e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AP_Invoices.DueDate
+	toColumn: LocalDateTable_0d4fe106-2cad-4074-a8ff-8b7e2c8b9918.Date
+
+relationship 729cb279-44ff-4021-80bc-2ef8ea95b45a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AP_Invoices.PaperlessDate
+	toColumn: LocalDateTable_4cc4f77c-9eb8-48b3-ab93-76cc754a7c3f.Date
+
+relationship db774c89-5140-4cc4-910a-f9b3d17680ab
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AP_Payments.PaymentDate
+	toColumn: LocalDateTable_4a9b4f08-0ac6-48db-93b8-5a4948a4076b.Date
+
+relationship 534e1bf3-f7d4-4ab9-a2fa-e5cd80906ccc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AR_Invoices.DueDate
+	toColumn: LocalDateTable_49af5222-fae9-43ed-8726-5f3a6a27a8cf.Date
+
+relationship 7a52a413-28a9-46ce-a4d7-4d8fbb604249
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AR_Invoices.PaperlessDate
+	toColumn: LocalDateTable_5c1d3e85-8ac1-4fbe-98d9-ff650f998091.Date
+
+relationship 81d9eaac-4d86-461b-8c5e-f495f60a7044
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AR_Receipts.ReceiptDate
+	toColumn: LocalDateTable_840d452c-42da-4d26-b106-54151c8ad5c8.Date
+
+relationship 2b553502-4ad7-4dd1-8c29-06931411e4eb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Customer_Master.CustomerSince
+	toColumn: LocalDateTable_d75d98e3-5a99-4816-a934-e08299e4af29.Date
+
+relationship 30a69453-dca4-4c87-9b56-f0d9cc3346ad
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date_Master.Date
+	toColumn: LocalDateTable_b27cc1b3-f440-4be3-ad29-84c6693da4a0.Date
+
+relationship dd750dc9-5109-400d-9f6f-75d96d039137
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Vendor_Master.VendorSince
+	toColumn: LocalDateTable_6b3a48d5-ef76-4fe8-9e85-080b3b4ef9fd.Date
+
+relationship 8179919d-98bd-3f46-994b-4a902703e473
+	fromColumn: AP_Invoices.VendorID
+	toColumn: Vendor_Master.VendorID
+
+relationship cce9b12f-7ea3-77d7-8e89-4ab3f9a34c98
+	fromColumn: AP_Payments.InvoiceID
+	toColumn: AP_Invoices.InvoiceID
+
+relationship 172ec68c-ec72-cccb-d5d8-d4d4e2c20b19
+	fromColumn: AR_Invoices.CustomerID
+	toColumn: Customer_Master.CustomerID
+
+relationship 94eaedf4-8a0d-812e-3048-b72bc83f2376
+	fromColumn: AR_Receipts.InvoiceID
+	toColumn: AR_Invoices.InvoiceID
+
+relationship 211617be-6ee4-6414-a224-1276901a1d78
+	fromColumn: AP_Invoices.RegionCode
+	toColumn: Region_Master.RegionCode
+
+relationship 4e87b19d-4bee-e800-0350-58858c66322c
+	fromColumn: AR_Invoices.RegionCode
+	toColumn: Region_Master.RegionCode
+
+relationship f3d8cdfe-eb21-70ae-5ac2-b5cc7046d3e1
+	fromColumn: AP_Invoices.StoreID
+	toColumn: Store_Master.StoreID
+
+relationship b56b00ae-9b29-a955-634a-24a28bae86b8
+	fromColumn: AR_Invoices.StoreID
+	toColumn: Store_Master.StoreID
+
+relationship 1ce815c4-200f-ddc8-ecce-e134c06cc14a
+	fromColumn: AR_Invoices.InvoiceDate
+	toColumn: Date_Master.Date
+
+relationship f18f974e-c008-8ef7-ef8b-dbd931492d85
+	fromColumn: AP_Invoices.InvoiceDate
+	toColumn: Date_Master.Date
+

@@ -1,0 +1,199 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 200.21097398801558,
+        "y": 198.6219919906284
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 771.42663778767781,
+            "y": 437.30815173229922
+          },
+          "nodeIndex": "AP_Invoices",
+          "nodeLineageTag": "f9f7c510-5c35-49ef-b81d-a8af831a2335",
+          "size": {
+            "height": 425.02511300617084,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 788.82754179606729,
+            "y": 980.05259656696649
+          },
+          "nodeIndex": "AP_Payments",
+          "nodeLineageTag": "6ac29eb7-5947-4b8f-b494-4e85f64860f0",
+          "size": {
+            "height": 342.31088956824988,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1389.0301088444262,
+            "y": 442.56520778584166
+          },
+          "nodeIndex": "AR_Invoices",
+          "nodeLineageTag": "c8482df8-25f3-491b-94b8-97e0e8096fb1",
+          "size": {
+            "height": 416.91815750649187,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1377.2420295242766,
+            "y": 975.20358597145355
+          },
+          "nodeIndex": "AR_Receipts",
+          "nodeLineageTag": "40e12f0a-0b35-4f7f-a6fc-01755ba6d973",
+          "size": {
+            "height": 336.08400064360512,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1087.3051812629676,
+            "y": 1
+          },
+          "nodeIndex": "Customer_Master",
+          "nodeLineageTag": "518b74e9-7e74-4506-8c14-afbab99a7797",
+          "size": {
+            "height": 367.18189369992274,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1848.7286387727952,
+            "y": 0
+          },
+          "nodeIndex": "Date_Master",
+          "nodeLineageTag": "abb26110-d867-4bb9-8fa3-d509d10120e1",
+          "size": {
+            "height": 435.06295455362761,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 734.12785675582609,
+            "y": 1
+          },
+          "nodeIndex": "Region_Master",
+          "nodeLineageTag": "eb16d8f0-ad57-4443-97e2-5a8e0c57174b",
+          "size": {
+            "height": 178.49671963965557,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1454.5298357724751,
+            "y": 1
+          },
+          "nodeIndex": "Store_Master",
+          "nodeLineageTag": "30bfc534-5b86-47b6-89ca-5ba5b71e6eae",
+          "size": {
+            "height": 284.4835981982784,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 340.02204517665587,
+            "y": 0
+          },
+          "nodeIndex": "Vendor_Master",
+          "nodeLineageTag": "885b4462-d907-47f2-baf0-4c362518b6f2",
+          "size": {
+            "height": 355.98491141660247,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1792.7065935961396,
+            "y": 561.18174306760818
+          },
+          "nodeIndex": "AP Measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1792.7065935961396,
+            "y": 561.18174306760818
+          },
+          "nodeIndex": "AR Measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1792.7065935961396,
+            "y": 561.18174306760818
+          },
+          "nodeIndex": "Risk Control Measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1792.7065935961396,
+            "y": 561.18174306760818
+          },
+          "nodeIndex": "Ageing Bucket",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1792.7065935961396,
+            "y": 561.18174306760818
+          },
+          "nodeIndex": "Exposure Component",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 50.34689210282329,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

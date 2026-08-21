@@ -1,0 +1,117 @@
+table Customer_Master
+	lineageTag: 518b74e9-7e74-4506-8c14-afbab99a7797
+
+	column CustomerID
+		dataType: string
+		lineageTag: c68f9fdb-262a-4c67-9f48-0793ee301018
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerName
+		dataType: string
+		lineageTag: 29f1202a-1bdd-45f3-8899-66ea0d378626
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerType
+		dataType: string
+		lineageTag: a4ad3509-e784-4924-923a-ab4bf6f06075
+		summarizeBy: none
+		sourceColumn: CustomerType
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerCategory
+		dataType: string
+		lineageTag: f1bb1e89-1947-4e74-a213-1b775080060e
+		summarizeBy: none
+		sourceColumn: CustomerCategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Industry
+		dataType: string
+		lineageTag: dd721b73-d910-407f-b731-0f7c0b0f519c
+		summarizeBy: none
+		sourceColumn: Industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionCode
+		dataType: string
+		lineageTag: 9bddbc54-8a19-40d0-9f6a-59be4859507c
+		summarizeBy: none
+		sourceColumn: RegionCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 8c7b7164-9bd7-492f-af0d-3f42d1fb641a
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerSince
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 41d39c02-f8ce-4f9e-be39-405f5dea8b02
+		summarizeBy: none
+		sourceColumn: CustomerSince
+
+		variation Variation
+			isDefault
+			relationship: 2b553502-4ad7-4dd1-8c29-06931411e4eb
+			defaultHierarchy: LocalDateTable_d75d98e3-5a99-4816-a934-e08299e4af29.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CreditLimit
+		dataType: int64
+		formatString: 0
+		lineageTag: 738f2f07-e6b2-447e-9b0a-65bdcb34252e
+		summarizeBy: sum
+		sourceColumn: CreditLimit
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentTermsDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 6795dceb-e030-45d9-b52e-38833ba47dea
+		summarizeBy: sum
+		sourceColumn: PaymentTermsDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerStatus
+		dataType: string
+		lineageTag: c0877066-cb2e-4090-98d5-4ad6eb9f933d
+		summarizeBy: none
+		sourceColumn: CustomerStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer_Master = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\navee\Documents\AP&AR_Data_Clean\Customer_Master.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Sheet1", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"CustomerID", type text}, {"CustomerName", type text}, {"CustomerType", type text}, {"CustomerCategory", type text}, {"Industry", type text}, {"RegionCode", type text}, {"City", type text}, {"CustomerSince", Int64.Type}, {"CreditLimit", Int64.Type}, {"PaymentTermsDays", Int64.Type}, {"CustomerStatus", type text}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed column type",{{"CustomerSince", type date}})
+				in
+				  #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
